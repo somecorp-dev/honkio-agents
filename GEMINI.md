@@ -29,8 +29,8 @@ The schedule tools (`create_schedule`, `preview_schedule`, `list_schedules`, `ge
 
 - `create_schedule`, `update_schedule` and `resume_schedule` commit a live key to spending on every future run. Confirm with the user first: the target, the rule in plain words and the cost per run (`get_pricing`). Show the times with `preview_schedule` (free).
 - CASL consent applies to every recipient of every run, as for `send_sms`: `check_consent` first, never invent a consent, and a bought or scraped list is not consent.
-- A schedule runs as the key that last created, edited or resumed it. A refused run pauses it (`paused_reason` `refused`, see `last_refusal_code`): fix the cause, then `resume_schedule`.
-- `delete_schedule` cannot be undone.
+- A schedule runs as the key that last created, edited or resumed it. Three runs in a row refused with the same code pause it (`paused_reason` `refused`, see `last_refusal_code`): fix the cause, then `resume_schedule`.
+- `skip_schedule_run` skips only the next occurrence. `delete_schedule` cannot be undone.
 
 ## Push and Notify
 

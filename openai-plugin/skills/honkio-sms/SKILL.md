@@ -33,6 +33,14 @@ A refused send returns an error code that says what to fix. `NO_CONSENT` and `CO
 
 Three tools spend money on a live key. `send_sms` and `start_verification` charge per SMS segment, and `provision_phone_number` charges the first month plus a one-time activation fee, then monthly rent until `release_phone_number`. Call `get_pricing` for current figures and confirm with the user before buying a number or sending to more than a handful of recipients. Confirm before `record_consent` too (consent is what lets a send reach someone) and before `create_webhook` (name the URL and the events: every subscribed event goes there). A body over 10 segments is refused before anything is charged; long messages cost more, so keep them short.
 
+## Recurring schedules
+
+A schedule repeats a send on a rule, either a 5-field `cron` or an `nth_weekday` (for example the last Friday of the month at 09:00), read in an IANA time zone such as `America/Toronto`. Run `preview_schedule` first and show the user the next run times, so the rule says what they mean; it is free.
+
+On a live key, `create_schedule`, `update_schedule` and `resume_schedule` commit the account to spending on every future run, not once. Confirm with the user first: the target (who gets what), the rule in plain words with its time zone, and the cost per run (`get_pricing`; a group send costs that per member). The consent rule for `send_sms` applies to every recipient of every run: `check_consent` first, and never record a consent the user has not confirmed. Pass an `idempotency_key` on `create_schedule` and reuse it on a retry.
+
+Each run is an ordinary send, checked and charged when it goes out. Three runs in a row refused with the same code pause the schedule (`paused_reason: "refused"`); read `last_refusal_code` with `get_schedule` and fix the cause before `resume_schedule`. `skip_schedule_run` skips only the next occurrence; `pause_schedule` or `delete_schedule` stops it. A schedule runs as the key that last created, edited or resumed it, so editing or resuming one makes this connection its owner, with its permissions and mode.
+
 ## Numbers
 
 Phone numbers are E.164: `+1` and ten digits. Never invent a 555-XXXX number as a placeholder; those exchanges are reserved and a send to one is refused. To get a sending number, `search_phone_numbers` by area code, show the user the options and the price, and only then `provision_phone_number`. Some connections don't offer `provision_phone_number` or `check_verification`; when a tool named here is missing, tell the user to do that step in the HonkIO dashboard.

@@ -56,6 +56,10 @@ The `from` address must be on a verified domain from `list_email_domains` (or `o
 
 Pass the same `idempotency_key` on any retry so a retry can never send or charge twice.
 
+## Recurring email
+
+To repeat an email on a schedule (a weekly report, a monthly reminder), use `create_schedule` with an `email` target: `preview_schedule` first, and on a live key confirm the recipients, the rule in plain words and the cost per run before creating, editing or resuming it, since every run is billed. Each run follows the rules above, consent and suppressions included. The SMS skill's "Recurring schedules" section has the rest.
+
 ## Templates
 
 `list_email_templates` and `get_email_template` show what exists; send one with `send_email` and `template: { id, variables }`. Creating, editing and publishing templates happens in the dashboard, not through these tools.
