@@ -23,6 +23,15 @@ The email tools (`send_email`, `send_email_batch`, `list_email_domains` and the 
 - A live key needs a verified sending domain. Use one from `list_email_domains`; never guess a `from` domain. To add one, `add_email_domain`, show the user the DNS records, then `verify_email_domain`.
 - `EMAIL_SUPPRESSED` and `EMAIL_OPT_OUT_BLOCKED` mean stop; `EMAIL_NO_CONSENT` means record consent first; `EMAIL_DOMAIN_NOT_VERIFIED` means the `from` domain is not set up.
 
+## Recurring schedules
+
+The schedule tools (`create_schedule`, `preview_schedule`, `list_schedules`, `get_schedule`, `update_schedule`, `pause_schedule`, `resume_schedule`, `skip_schedule_run`, `delete_schedule`, `list_schedule_runs`) are always there. A schedule stores one send (SMS, email, push, Notify or a contact-group SMS) and a cron or nth-weekday rule in a time zone; each run is an ordinary send, checked and charged when it runs.
+
+- `create_schedule`, `update_schedule` and `resume_schedule` commit a live key to spending on every future run. Confirm with the user first: the target, the rule in plain words and the cost per run (`get_pricing`). Show the times with `preview_schedule` (free).
+- CASL consent applies to every recipient of every run, as for `send_sms`: `check_consent` first, never invent a consent, and a bought or scraped list is not consent.
+- A schedule runs as the key that last created, edited or resumed it. A refused run pauses it (`paused_reason` `refused`, see `last_refusal_code`): fix the cause, then `resume_schedule`.
+- `delete_schedule` cannot be undone.
+
 ## Push and Notify
 
 The push tools (`send_push`, `get_push`, `list_pushes`, `cancel_push`, `reschedule_push`, `list_push_devices`, `list_push_apps`) appear only when push notifications are on for the account, and the Notify tools (`notify`, `get_notification`, `list_notifications`, `get_recipient`, `upsert_recipient`) only when Notify is on as well.
