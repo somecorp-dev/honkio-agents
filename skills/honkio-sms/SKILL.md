@@ -41,9 +41,9 @@ On a live key, `create_schedule`, `update_schedule` and `resume_schedule` commit
 
 Each run is an ordinary send, checked and charged when it goes out. Three runs in a row refused with the same code pause the schedule (`paused_reason: "refused"`); read `last_refusal_code` with `get_schedule` and fix the cause before `resume_schedule`. `skip_schedule_run` skips only the next occurrence; `pause_schedule` or `delete_schedule` stops it. A schedule runs as the key that last created, edited or resumed it, so editing or resuming one makes this connection its owner, with its permissions and mode.
 
-## Secure messages
+## Secure SMS
 
-The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when secure messages are on for the account. If they are missing, say so, and do not send the content some other way.
+The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when Secure SMS is on for the account. If they are missing, say so, and do not send the content some other way.
 
 `send_secure_message` stores a text encrypted at rest in Canada, where HonkIO holds the keys, and sends one recipient a short notice with a link: by SMS when `to` is a Canadian mobile number, by email when it is an email address. The recipient opens the link and enters a one-time code to read the message on a HonkIO page; an optional `secret` adds a question they answer after the code. The notice carries none of the content. Use it for text that does not belong in the body of an SMS or an email. `from` is one of the account's numbers (`list_phone_numbers`) or an address on a verified domain (`list_email_domains`).
 
