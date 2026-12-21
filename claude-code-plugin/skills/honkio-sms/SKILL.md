@@ -1,6 +1,6 @@
 ---
 name: honkio-sms
-description: Send SMS, verify phones, and buy Canadian numbers through HonkIO without breaking Canadian anti-spam law (CASL). Use when the user asks to text someone, verify a phone number, get a Canadian phone number, or check whether they may message a number, through HonkIO.
+description: Send SMS, verify phones, and buy Canadian numbers through HonkIO without breaking Canadian anti-spam law (CASL). Use when the user asks to text someone, verify a phone number, get a Canadian phone number, send someone a secure message, or check whether they may message a number, through HonkIO.
 ---
 
 # Sending SMS through HonkIO
@@ -40,6 +40,18 @@ A schedule repeats a send on a rule, either a 5-field `cron` or an `nth_weekday`
 On a live key, `create_schedule`, `update_schedule` and `resume_schedule` commit the account to spending on every future run, not once. Confirm with the user first: the target (who gets what), the rule in plain words with its time zone, and the cost per run (`get_pricing`; a group send costs that per member). The consent rule for `send_sms` applies to every recipient of every run: `check_consent` first, and never record a consent the user has not confirmed. Pass an `idempotency_key` on `create_schedule` and reuse it on a retry.
 
 Each run is an ordinary send, checked and charged when it goes out. Three runs in a row refused with the same code pause the schedule (`paused_reason: "refused"`); read `last_refusal_code` with `get_schedule` and fix the cause before `resume_schedule`. `skip_schedule_run` skips only the next occurrence; `pause_schedule` or `delete_schedule` stops it. A schedule runs as the key that last created, edited or resumed it, so editing or resuming one makes this connection its owner, with its permissions and mode.
+
+## Secure messages
+
+The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when secure messages are on for the account. If they are missing, say so, and do not send the content some other way.
+
+`send_secure_message` stores a text encrypted at rest in Canada, where HonkIO holds the keys, and sends one recipient a short notice with a link: by SMS when `to` is a Canadian mobile number, by email when it is an email address. The recipient opens the link and enters a one-time code to read the message on a HonkIO page; an optional `secret` adds a question they answer after the code. The notice carries none of the content. Use it for text that does not belong in the body of an SMS or an email. `from` is one of the account's numbers (`list_phone_numbers`) or an address on a verified domain (`list_email_domains`).
+
+On a live key a send costs money and sends a real notice. Before every `send_secure_message`, tell the user the recipient and the price (`get_pricing`) and get a yes. Do the same before every `resend_secure_message`: it is charged again at a lower price, a message takes at most 5, and a failed resend is never retried automatically. Confirm before `revoke_secure_message` too: it deletes the content at once and cannot be undone. A notice by SMS needs CASL consent on file, as `send_sms` does, and so does a `code_to` number other than `to`: `check_consent` first, and never record a consent the user has not confirmed. Pass an `idempotency_key` on `send_secure_message` and reuse it on a retry.
+
+Keep the content where it was sent. Never repeat the message body in a summary, a log, a file or a later reply, and put only a short label in `reference` (it is shown in the notice), never content. When a secure send is refused or fails, tell the user what was refused and why; never send the content by `send_sms`, by `send_email` or in the chat instead. No tool returns a message's content, its files' names, its link or its code, and none should be asked to: the user reads what was sent in the HonkIO dashboard. The tool sends text only; files go through the API or the dashboard. Text given to you passes through this conversation, which is outside HonkIO's storage, so for highly sensitive content suggest the user send it from the dashboard or their own system.
+
+`get_secure_message` shows how far a message got: `opened` means the recipient opened the link and asked for a code, `read` that they were shown the content. A `locked` message (its codes used up, the secret answered wrong 5 times, or a resend's notice failed) is fixed with `resend_secure_message`, after the user agrees to the charge.
 
 ## Numbers
 

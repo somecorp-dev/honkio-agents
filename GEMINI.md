@@ -41,4 +41,15 @@ The push tools (`send_push`, `get_push`, `list_pushes`, `cancel_push`, `reschedu
 - `notify` sends one notification to one `user_id` and tries push, then SMS, then email until one delivers; only the channel that delivers is billed. It goes to the person's recipient profile (`get_recipient`, `upsert_recipient`): never invent a phone number or email address, and ask the user before writing or replacing one. A contact in a profile is not consent; SMS and email keep every consent, opt-out and sending-limit rule.
 - Pass an `idempotency_key` on every `send_push` and `notify`.
 
+## Secure messages
+
+The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when secure messages are on for the account. `send_secure_message` stores a text encrypted at rest in Canada, where HonkIO holds the keys, and sends one recipient a short notice with a link, by SMS (`to` a Canadian mobile number) or by email (`to` an email address). The recipient opens the link and enters a one-time code to read it on a HonkIO page; an optional `secret` adds a question after the code.
+
+- A live send costs money (50 cents a message, which covers the notice and its one-time codes; see get_pricing) and sends a real notice. Tell the user the recipient and the price and get a yes before every `send_secure_message`, and before every `resend_secure_message` (25 cents, at most 5 for each message; never retry a resend automatically). A test key sends nothing and costs nothing.
+- A notice by SMS needs CASL consent on file, as for `send_sms`, and so does a `code_to` number other than `to`: `check_consent` first, and never invent a consent.
+- Never put the message body, the link or a code in a log, a summary or a later reply, and put only a short label in `reference`, never content. When a secure send is refused or fails, say what was refused and why; never send the content by `send_sms`, by `send_email` or in the chat instead.
+- No tool returns a message's content, its files' names or its link: the user reads what was sent in the dashboard. The tool sends text only; files go through the API or the dashboard.
+- `revoke_secure_message` deletes the content at once and cannot be undone: confirm first.
+- Pass an `idempotency_key` on every `send_secure_message`.
+
 Full tool reference: https://www.npmjs.com/package/@honkio/mcp

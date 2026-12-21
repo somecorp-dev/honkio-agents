@@ -60,6 +60,10 @@ Pass the same `idempotency_key` on any retry so a retry can never send or charge
 
 To repeat an email on a schedule (a weekly report, a monthly reminder), use `create_schedule` with an `email` target: `preview_schedule` first, and on a live key confirm the recipients, the rule in plain words and the cost per run before creating, editing or resuming it, since every run is billed. Each run follows the rules above, consent and suppressions included. The SMS skill's "Recurring schedules" section has the rest.
 
+## Secure messages
+
+For text that should not sit in the body of an email (a result, a statement, an account notice), `send_secure_message` with an email address in `to` and a `from` on a verified domain sends a short notice by email instead, and the recipient reads the text on a HonkIO page after a one-time code. The tool appears only when secure messages are on for the account. On a live key every send and resend is charged and sends a real notice, so tell the user the price (`get_pricing`) and get a yes first, and never put the message body, the link or a code in a summary, a log or an ordinary email. The SMS skill's "Secure messages" section has the rest.
+
 ## Templates
 
 `list_email_templates` and `get_email_template` show what exists; send one with `send_email` and `template: { id, variables }`. Creating, editing and publishing templates happens in the dashboard, not through these tools.
