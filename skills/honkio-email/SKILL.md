@@ -53,6 +53,9 @@ The `from` address must be on a verified domain from `list_email_domains` (or `o
 - `EMAIL_DOMAIN_NOT_ALLOWED`: this API key is restricted to certain sending domains and the `from` address isn't on one of them; use a domain the key is allowed for.
 - `EMAIL_NOT_SCHEDULED`: the email already went out or was cancelled.
 - `EMAIL_IDEMPOTENCY_IN_PROGRESS`: a request with that `idempotency_key` is still being processed; wait and retry the same key rather than switching to a new one.
+- `ATTACHMENT_MALWARE_DETECTED`: an attachment matched known malware (`details.filename` names it). Nothing was sent or charged. Tell the user which file. Never retry it, rename it, re-encode it, zip it or password-protect it to get it through.
+- `EMAIL_ATTACHMENT_TYPE_BLOCKED`: the file is a program or script, by its name or its content. `EMAIL_ATTACHMENT_NOT_SCANNABLE`: an archive nested too deep, or with too many files or too much data inside, to scan completely. Say which file, and suggest a PDF or the files inside the archive on their own.
+- `ATTACHMENT_SCAN_UNAVAILABLE` (503): the malware check could not run; nothing was sent or charged. Wait about a minute and retry once with the same `idempotency_key`, or tell the user to try later. Don't drop the attachments to get the email out unless the user asks.
 
 Pass the same `idempotency_key` on any retry so a retry can never send or charge twice.
 

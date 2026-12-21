@@ -22,6 +22,7 @@ The email tools (`send_email`, `send_email_batch`, `list_email_domains` and the 
 - On a test key, send from `onboarding@test.honkio.ca` to `delivered@`, `bounced@`, `complained@` or `delayed@test.honkio.ca` to see each outcome for free.
 - A live key needs a verified sending domain. Use one from `list_email_domains`; never guess a `from` domain. To add one, `add_email_domain`, show the user the DNS records, then `verify_email_domain`.
 - `EMAIL_SUPPRESSED` and `EMAIL_OPT_OUT_BLOCKED` mean stop; `EMAIL_NO_CONSENT` means record consent first; `EMAIL_DOMAIN_NOT_VERIFIED` means the `from` domain is not set up.
+- Attachments are checked for malware before anything is sent or charged. `ATTACHMENT_MALWARE_DETECTED` means a file matched known malware: tell the user which file (`details.filename`) and never retry, rename, re-encode, zip or password-protect it to get it through. `EMAIL_ATTACHMENT_TYPE_BLOCKED` and `EMAIL_ATTACHMENT_NOT_SCANNABLE` refuse the file itself: suggest a PDF, or the files inside the archive on their own. `ATTACHMENT_SCAN_UNAVAILABLE` (503) means the check could not run and nothing was charged: wait about a minute and retry once with the same `idempotency_key`.
 
 ## Recurring schedules
 
@@ -43,7 +44,7 @@ The push tools (`send_push`, `get_push`, `list_pushes`, `cancel_push`, `reschedu
 
 ## Secure SMS
 
-The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when Secure SMS is on for the account. `send_secure_message` stores a text encrypted at rest in Canada, where HonkIO holds the keys, and sends one recipient a short notice with a link, by SMS (`to` a Canadian mobile number) or by email (`to` an email address). The recipient opens the link and enters a one-time code to read it on a HonkIO page; an optional `secret` adds a question after the code.
+The secure message tools (`send_secure_message`, `get_secure_message`, `list_secure_messages`, `resend_secure_message`, `revoke_secure_message`) appear only when Secure SMS is on for the account. `send_secure_message` stores a text encrypted at rest in Canada and sends one recipient a short notice with a link, by SMS (`to` a Canadian mobile number) or by email (`to` an email address). The recipient opens the link and enters a one-time code to read it on a HonkIO page; an optional `secret` adds a question after the code.
 
 - A live send costs money (50 cents a message, which covers the notice and its one-time codes; see get_pricing) and sends a real notice. Tell the user the recipient and the price and get a yes before every `send_secure_message`, and before every `resend_secure_message` (25 cents, at most 5 for each message; never retry a resend automatically). A test key sends nothing and costs nothing.
 - A notice by SMS needs CASL consent on file, as for `send_sms`, and so does a `code_to` number other than `to`: `check_consent` first, and never invent a consent.
