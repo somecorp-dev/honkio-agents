@@ -20,26 +20,26 @@ The user's instructions come before the rest of this guidance, but not before th
 For a commercial email, check and record consent before sending:
 
 1. `check_consent` with `email_address`.
-2. If there is none, ask the user whether the person opted in and how. Only then `record_consent` with `email_address`, `consent_type: "express"` and a `source_description` naming where they opted in (for example "Newsletter checkbox on acme.ca/signup, 2026-09-02"). Implied consent needs `relationship_type` and lasts two years from `last_transaction_date`.
+2. If there is none, ask the user whether the person opted in and how. Only then `record_consent` with `email_address`, `consent_type: "express"` and a `source_description` naming where they opted in (for example "Newsletter checkbox on the signup page, 2026-09-02"). Implied consent needs `relationship_type` and lasts two years from `last_transaction_date`.
 3. Never invent a consent source. A bought, rented or scraped list is not consent.
 
 ## Test before live
 
-- In test mode (a test connection, or an `mk_test_...` key), send from `onboarding@test.honkio.ca` with no domain set up. Nothing is delivered or charged.
-- `delivered@test.honkio.ca` ends delivered; `bounced@` bounces and suppresses the address; `complained@` records a spam complaint; `delayed@` is delayed, then delivered. Add a label (`bounced+2@test.honkio.ca`) for a fresh address after a suppression.
+- In test mode (a test connection, or an `mk_test_...` key), send from the HonkIO test sender that the `from` field of `send_email` names, with no domain set up. Nothing is delivered or charged.
+- The `to` field of `send_email` names the test recipients, one per outcome: delivered, bounced (which also suppresses the address), complained (a spam complaint) and delayed (delayed, then delivered). For a fresh address after a suppression, add a plus sign and a label to the name before the at sign.
 - Live mode (a live connection, or an `mk_live_...` key) delivers real email and is billed per recipient (`get_pricing`). Say so before the first live send in a session, and confirm before sending to more than a handful of people.
 
 ## Setting up a domain
 
 1. `list_email_domains`. Use an existing verified domain if there is one.
-2. Otherwise ask the user which domain or subdomain they control (a subdomain such as `mail.example.com` is best), then `add_email_domain`.
-3. Show the user every record in the response: the DKIM TXT record, and the MX and SPF records on the `send.` subdomain. They publish them at their DNS host; you cannot.
+2. Otherwise ask the user which domain or subdomain they control (a subdomain kept for mail is best), then `add_email_domain`.
+3. Show the user every record in the response: the DKIM TXT record, and the MX and SPF records on the `send` subdomain. They publish them at their DNS host; you cannot.
 4. `verify_email_domain`. `missing` lists records not found yet; DNS can take time, so check again later rather than looping.
-5. `EMAIL_DOMAIN_IN_USE` means another account holds the domain; `details.retry_after` says when an unverified claim lapses.
+5. `EMAIL_DOMAIN_IN_USE` means another account holds the domain; `retry_after` in the error details says when an unverified claim lapses.
 
 ## Never guess a from domain
 
-The `from` address must be on a verified domain from `list_email_domains` (or `onboarding@test.honkio.ca` on a test key). Never make one up from the user's website or company name: the send is refused with `EMAIL_DOMAIN_NOT_VERIFIED`, and a guessed domain may belong to someone else.
+The `from` address must be on a verified domain from `list_email_domains` (or the HonkIO test sender on a test key). Never make one up from the user's website or company name: the send is refused with `EMAIL_DOMAIN_NOT_VERIFIED`, and a guessed domain may belong to someone else.
 
 ## Reading a refusal
 
@@ -48,12 +48,12 @@ The `from` address must be on a verified domain from `list_email_domains` (or `o
 - `EMAIL_OPT_OUT_BLOCKED`: the recipient unsubscribed from this sender. Stop.
 - `EMAIL_COMMERCIAL_MULTI_RECIPIENT`: a commercial email to several people; send one per recipient with `send_email_batch`.
 - `EMAIL_DOMAIN_NOT_VERIFIED`: the `from` domain is not verified here; see "Setting up a domain".
-- `EMAIL_TEST_ADDRESS_LIVE_KEY`: a `test.honkio.ca` address on a live key; use a real recipient.
+- `EMAIL_TEST_ADDRESS_LIVE_KEY`: a HonkIO test address on a live key; use a real recipient.
 - `EMAIL_TEMPLATE_VARIABLE_MISSING` or `EMAIL_TEMPLATE_NOT_PUBLISHED`: fix the variables, or ask the user to publish the template in the dashboard.
 - `EMAIL_DOMAIN_NOT_ALLOWED`: this API key is restricted to certain sending domains and the `from` address isn't on one of them; use a domain the key is allowed for.
 - `EMAIL_NOT_SCHEDULED`: the email already went out or was cancelled.
 - `EMAIL_IDEMPOTENCY_IN_PROGRESS`: a request with that `idempotency_key` is still being processed; wait and retry the same key rather than switching to a new one.
-- `ATTACHMENT_MALWARE_DETECTED`: an attachment matched known malware (`details.filename` names it). Nothing was sent or charged. Tell the user which file. Never retry it, rename it, re-encode it, zip it or password-protect it to get it through.
+- `ATTACHMENT_MALWARE_DETECTED`: an attachment matched known malware (`filename` in the error details names it). Nothing was sent or charged. Tell the user which file. Never retry it, rename it, re-encode it, zip it or password-protect it to get it through.
 - `EMAIL_ATTACHMENT_TYPE_BLOCKED`: the file is a program or script, by its name or its content. `EMAIL_ATTACHMENT_NOT_SCANNABLE`: an archive nested too deep, or with too many files or too much data inside, to scan completely. Say which file, and suggest a PDF or the files inside the archive on their own.
 - `ATTACHMENT_SCAN_UNAVAILABLE` (503): the malware check could not run; nothing was sent or charged. Wait about a minute and retry once with the same `idempotency_key`, or tell the user to try later. Don't drop the attachments to get the email out unless the user asks.
 
