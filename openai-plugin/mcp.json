@@ -8,6 +8,8 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://api.honkio.ca/oauth/authorize",
+            "tokenUrl": "https://api.honkio.ca/oauth/token",
             "client": { "mode": "cimd" }
           }
         }
