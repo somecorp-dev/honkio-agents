@@ -26,9 +26,9 @@ The email tools (`send_email`, `send_email_batch`, `list_email_domains` and the 
 
 ## Recurring schedules
 
-The schedule tools (`create_schedule`, `preview_schedule`, `list_schedules`, `get_schedule`, `update_schedule`, `pause_schedule`, `resume_schedule`, `skip_schedule_run`, `delete_schedule`, `list_schedule_runs`) are always there. A schedule stores one send (SMS, email, push, Notify or a contact-group SMS) and a cron or nth-weekday rule in a time zone; each run is an ordinary send, checked and charged when it runs.
+The schedule tools (`create_sms_schedule`, `create_group_sms_schedule`, `preview_schedule`, `list_schedules`, `get_schedule`, `update_schedule`, `pause_schedule`, `resume_schedule`, `skip_schedule_run`, `delete_schedule`, `list_schedule_runs`) are always there; `create_email_schedule`, `create_push_schedule` and `create_notification_schedule` appear with the email, push and Notify tools. `update_schedule` changes the name and the timing only. A schedule stores one send (SMS, email, push, Notify or a contact-group SMS) and a cron or nth-weekday rule in a time zone; each run is an ordinary send, checked and charged when it runs.
 
-- `create_schedule`, `update_schedule` and `resume_schedule` commit a live key to spending on every future run. Confirm with the user first: the target, the rule in plain words and the cost per run (`get_pricing`). Show the times with `preview_schedule` (free).
+- Creating, updating or resuming a schedule commits a live key to spending on every future run. Confirm with the user first: who gets what, the rule in plain words and the cost per run (`get_pricing`). Show the times with `preview_schedule` (free).
 - CASL consent applies to every recipient of every run, as for `send_sms`: `check_consent` first, never invent a consent, and a bought or scraped list is not consent.
 - A schedule runs as the key that last created, edited or resumed it. Three runs in a row refused with the same code pause it (`paused_reason` `refused`, see `last_refusal_code`): fix the cause, then `resume_schedule`.
 - `skip_schedule_run` skips only the next occurrence. `delete_schedule` cannot be undone.

@@ -61,7 +61,7 @@ Pass the same `idempotency_key` on any retry so a retry can never send or charge
 
 ## Recurring email
 
-To repeat an email on a schedule (a weekly report, a monthly reminder), use `create_schedule` with an `email` target: `preview_schedule` first, and on a live key confirm the recipients, the rule in plain words and the cost per run before creating, editing or resuming it, since every run is billed. Each run follows the rules above, consent and suppressions included. The SMS skill's "Recurring schedules" section has the rest.
+To repeat an email on a schedule (a weekly report, a monthly reminder), use `create_email_schedule`: `preview_schedule` first, and on a live key confirm the recipients, the rule in plain words and the cost per run before creating, editing or resuming it, since every run is billed. Each run follows the rules above, consent and suppressions included. The SMS skill's "Recurring schedules" section has the rest.
 
 ## Secure SMS
 
